@@ -133,7 +133,7 @@ NOTES.md・poc/・project.yaml を確認し、以下のテンプレートでユ�
 ユーザーの合意を得たら `blog/<article-id>/draft.md` に反映する。
 
 **反映後の `textlint` チェック:**
-`draft.md` へ反映した際に `textlint`（`preset-ja-technical-writing` / `@textlint-ja/preset-ai-writing`）の指摘が出た場合は、**意味と文の働きを変えない最小修正**で解消し、修正した箇所があればユーザーに報告する（安易な `textlint-disable` は避ける）。
+`draft.md` へ反映した際に `textlint`（`preset-ja-technical-writing` / `@textlint-ja/preset-ai-writing`）の指摘が出た場合は、**意味と文の働きを変えない最小修正**で解消し、修正した箇所があればユーザーに報告する（安易な `textlint-disable` は避ける）。Claude Code 以外など `PostToolUse` フックが動作しない環境では、次の Step 5 の `.agents/scripts/check-phase.sh`（または `.agents/tools/node_modules/.bin/textlint blog/<article-id>/draft.md`）を明示的に実行して確認する。
 
 ## Step 5: フェーズ完了確認
 
@@ -143,7 +143,7 @@ NOTES.md・poc/・project.yaml を確認し、以下のテンプレートでユ�
 .agents/scripts/check-phase.sh <article-id> draft_completed
 ```
 
-このスクリプトは project.yaml への記事登録、draft.md の存在、本文が参照する画像の存在、textlint の合格を検証する。NG が出た場合は解消してから再実行し、合格を確認する。
+このスクリプトは project.yaml への記事登録、draft.md の存在、本文が参照する画像の存在、WordPress MCP 非対応記法（コードブロックのファイル名指定・タスクリスト・本文内 H1・`[blogcard]`）の有無、textlint の合格を検証する。NG が出た場合は解消してから再実行し、合格を確認する。
 
 合格したら、以下のテンプレートで案内する:
 
