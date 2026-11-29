@@ -26,7 +26,7 @@ Step 4: フェーズ完了確認 — 投稿結果を伝え posted へ
 .agents/scripts/check-phase.sh <article-id> posted
 ```
 
-このスクリプトは project.yaml への記事登録、draft.md の存在、本文が参照する画像の存在、textlint の合格を検証する（アイキャッチ画像がない場合は WARN が出るが、後続のステップで対応するため、ここでは合否に影響しない）。NG が出た場合は解消してから次に進む。
+このスクリプトは project.yaml への記事登録、draft.md の存在、本文が参照する画像の存在、WordPress MCP 非対応記法の有無、textlint の合格を検証する（アイキャッチ画像がない場合は WARN が出るが、後続のステップで対応するため、ここでは合否に影響しない）。NG が出た場合は解消してから次に進む。
 
 ### 機密情報チェック
 
@@ -109,3 +109,12 @@ WordPress MCP でカテゴリ一覧・タグ一覧を取得し、記事に合う
 - 機密情報チェックが完了し、問題がないこと
 - WordPress に下書きとして投稿済みであること
 - ユーザーに投稿 URL を伝えていること
+
+## 投稿後（`posted`）の修正・リライト手順
+
+投稿済みの記事に追記・修正を行う場合も、初回投稿と同じ品質ゲートを通す:
+
+1. `blog/<article-id>/draft.md`（および必要なら `NOTES.md`・`poc/`）を更新する
+2. 変更が大きい場合は必要に応じて `yomiyasu` スキルで日本語推敲を行う
+3. `.agents/scripts/check-phase.sh <article-id> posted` を実行して合格を確認し、機密情報チェックを行う
+4. `project.yaml` の `wordpress_post_id` を参照し、WordPress MCP の更新ツール（利用可能な場合）で下書き更新するか、公開済み記事への反映方針をユーザーに確認してから更新する

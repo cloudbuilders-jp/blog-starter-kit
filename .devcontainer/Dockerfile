@@ -51,8 +51,8 @@ USER vscode
 # 非ログインshellで実行されプロフィールが読まれないため、PATH を明示的に通しておく。
 ENV PATH="/home/vscode/.local/bin:${PATH}"
 
-# Python
-RUN uv python install 3.13
+# Python（--default で ~/.local/bin/python3 に配置し、yomiyasu 等の python3 呼び出しを確実にする）
+RUN uv python install --default 3.13
 
 # pre-commit
 RUN uv tool install pre-commit==4.6.0

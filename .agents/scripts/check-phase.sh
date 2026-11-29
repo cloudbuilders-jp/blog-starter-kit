@@ -88,7 +88,86 @@ if [ "$MISSING_IMAGES" -eq 0 ]; then
   ok "本文が参照する画像がすべて存在する"
 fi
 
-# --- 4. textlint ---
+# --- 4. WordPress MCP 非対応記法 ---
+# writing.md / publishing.md の禁止記法をコードブロック外（およびフェンス開始行）で機械検出する
+WP_SYNTAX_NG=0
+while IFS=$'\t' read -r kind lineno sample; do
+  [ -z "$kind" ] && continue
+  case "$kind" in
+    FENCE_FILENAME)
+      ng "L${lineno}: コードブロックのファイル名指定（lang:file）は WordPress MCP 非対応: ${sample}"
+      WP_SYNTAX_NG=1
+      ;;
+    BODY_H1)
+      ng "L${lineno}: 本文内に H1（# ）が使われている（H1 は先頭タイトル専用、本文は H2 以下を使う）: ${sample}"
+      WP_SYNTAX_NG=1
+      ;;
+    TASKLIST)
+      ng "L${lineno}: タスクリスト（- [ ] / - [x]）は WordPress MCP 非対応: ${sample}"
+      WP_SYNTAX_NG=1
+      ;;
+    BLOGCARD)
+      ng "L${lineno}: [blogcard] ショートコードは Gutenberg 変換時に壊れるため使用禁止（URL を単独段落に記載）: ${sample}"
+      WP_SYNTAX_NG=1
+      ;;
+    NO_H1)
+      warn "タイトル用の H1（# タイトル）が見つからない。WordPress MCP では先頭の H1 が投稿タイトルになる"
+      ;;
+  esac
+done < <(awk '
+  BEGIN { inblock = 0; fence_char = ""; fence_len = 0; h1_count = 0 }
+  {
+    line = $0
+    trimmed = line
+    sub(/^[[:space:]]+/, "", trimmed)
+    if (!inblock) {
+      if (trimmed ~ /^(`{3,}|~{3,})/) {
+        ch = substr(trimmed, 1, 1)
+        len = 0
+        while (substr(trimmed, len + 1, 1) == ch) len++
+        info = substr(trimmed, len + 1)
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", info)
+        if (info ~ /^[^[:space:]]+:/) {
+          printf "FENCE_FILENAME\t%d\t%s\n", NR, trimmed
+        }
+        inblock = 1; fence_char = ch; fence_len = len
+        next
+      }
+      if (line ~ /^#[[:space:]]+/) {
+        h1_count++
+        if (h1_count >= 2) {
+          printf "BODY_H1\t%d\t%s\n", NR, trimmed
+        }
+      }
+      if (line ~ /^[[:space:]]*[-*+][[:space:]]+\[[ xX]\]([[:space:]]|$)/) {
+        printf "TASKLIST\t%d\t%s\n", NR, trimmed
+      }
+      if (line ~ /\[blogcard([[:space:]]|\])/) {
+        printf "BLOGCARD\t%d\t%s\n", NR, trimmed
+      }
+    } else {
+      if (substr(trimmed, 1, 1) == fence_char) {
+        len = 0
+        while (substr(trimmed, len + 1, 1) == fence_char) len++
+        rest = substr(trimmed, len + 1)
+        if (len >= fence_len && rest ~ /^[[:space:]]*$/) {
+          inblock = 0; fence_char = ""; fence_len = 0
+        }
+      }
+    }
+  }
+  END {
+    if (h1_count == 0) {
+      printf "NO_H1\t0\t\n"
+    }
+  }
+' "$DRAFT")
+
+if [ "$WP_SYNTAX_NG" -eq 0 ]; then
+  ok "WordPress MCP 非対応記法が含まれていない"
+fi
+
+# --- 5. textlint ---
 # .agents/tools のローカル導入を優先する。未導入環境では npx フォールバックを使うが、
 # 固定されるのは直指定した3パッケージのバージョンのみ（pnpm-lock.yaml は使われない）で、
 # ネットワークも必要になるため、可能なら .agents/tools への導入を推奨する
@@ -129,7 +208,7 @@ case "$TEXTLINT_STATUS" in
     ;;
 esac
 
-# --- 5. posted のみ: アイキャッチ画像 ---
+# --- 6. posted のみ: アイキャッチ画像 ---
 # publishing.md のフロー上、ユーザーは意図的にスキップできるため WARN 止まりにする
 if [ "$TARGET_PHASE" = "posted" ]; then
   if [ -f "$ARTICLE_DIR/images/eyecatch.png" ]; then

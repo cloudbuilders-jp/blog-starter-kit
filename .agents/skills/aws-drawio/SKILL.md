@@ -290,17 +290,17 @@ VPC 不要。AWS Cloud ボックスのみ。
 
 ### 2. PNG エクスポート
 
-draw.io CLI でエクスポートする。CLI が利用できない場合は .drawio ファイルを生成して完了。
+draw.io CLI でエクスポートする。Dev Container（Linux）など CLI が利用できない環境では `.drawio` ファイルを生成して完了とし、ユーザーへパスを案内する（draw.io デスクトップアプリまたは VS Code の Draw.io 拡張で開いて確認・エクスポートしてもらう）。
 
 ```bash
-# CLI の確認（drawio が PATH になければ /Applications/draw.io.app/Contents/MacOS/draw.io を使う）
+# CLI の確認（macOS で drawio が PATH になければ /Applications/draw.io.app/Contents/MacOS/draw.io を使う）
 which drawio
 
 # エクスポート（-e は使わない。drawio の -e オプションは PNG に XML を埋め込むが、
 # 生成される zTXt チャンクの CRC が不正で Claude API が画像を処理できなくなるため）
 drawio -x -f png -b 10 -o <出力>.drawio.png <入力>.drawio
 
-# 結果を開く
+# macOS のローカル環境で結果を開く場合（Linux / Dev Container のヘッドレス環境では実行せずファイルパスを案内）
 open <出力>.drawio.png
 ```
 

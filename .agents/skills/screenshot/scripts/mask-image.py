@@ -4,7 +4,7 @@
 # dependencies = ["Pillow==12.2.0"]
 # ///
 """
-画像の指定領域を黒い矩形でマスクする。マスク前のオリジナルは /tmp/screenshots/ に自動退避する。
+画像の指定領域を黒い矩形でマスクする。マスク前のオリジナルは /tmp/backup/ に自動退避する。
 
 使い方:
     uv run .agents/skills/screenshot/scripts/mask-image.py <画像パス> <矩形1> [<矩形2> ...]
@@ -60,7 +60,7 @@ def parse_color(s: str) -> tuple[int, int, int]:
 
 
 def backup_original(image_path: Path) -> Path | None:
-    """オリジナル画像を /tmp/screenshots/ にバックアップする。"""
+    """オリジナル画像を /tmp/backup/ にバックアップする。"""
     backup_dir = Path("/tmp/backup")
     backup_dir.mkdir(parents=True, exist_ok=True)
 

@@ -34,18 +34,20 @@ uv run .agents/skills/screenshot/scripts/check-agent-browser.py
 
 **コマンドが未導入の場合（終了コード 1）:**
 
-ユーザーに「agent-browser をインストールしてよいですか？」と確認し、許可を得てから実行する:
+ユーザーに「`.agents/tools/` へ Node ツール（agent-browser 含む）をインストールしてよいですか？」と確認し、許可を得てから実行する（Dev Container 以外の環境向け）:
 
 ```bash
-npm install -g agent-browser@0.27.3
+corepack enable
+( cd .agents/tools && pnpm install --frozen-lockfile )
+export PATH="$PWD/.agents/tools/node_modules/.bin:$PATH"
 ```
 
 **スキルが未導入の場合（終了コード 2）:**
 
-ユーザーに「agent-browser スキルをプロジェクトにインストールしてよいですか？」と確認し、許可を得てから実行する:
+ユーザーに「agent-browser スキルをプロジェクトにインストールしてよいですか？」と確認し、許可を得てから実行する（commit SHA は `.devcontainer/post-create.sh` と揃えて固定）:
 
 ```bash
-npx skills add vercel-labs/agent-browser --skill agent-browser --agent claude-code cursor --yes
+.agents/tools/node_modules/.bin/skills add vercel-labs/agent-browser#2c7991c9eccca1c9db6eee1a26a713414778de5a --skill agent-browser --agent claude-code cursor --yes
 ```
 
 **ブラウザが動作しない場合（終了コード 3）:**
@@ -127,7 +129,7 @@ agent-browser close
 
 ### 5. 保存と記録
 
-`AGENTS.md` の「スクリーンショット画像」セクションに従って、正式な保存先に移動し、NOTES.md に記録する。
+[notes-guide.md](../../references/notes-guide.md) の「スクリーンショット画像」セクションに従って、正式な保存先に移動し、NOTES.md に記録する。
 
 移動後、保存先パスをユーザーに伝えて最終確認できるようにする:
 
@@ -139,4 +141,4 @@ agent-browser close
 
 AWS マネコンのスクショは認証が必要なため、フェデレーションサインイン URL を生成してからブラウザで開く。
 詳細は [references/aws-console-screenshot.md](references/aws-console-screenshot.md) を参照。
-撮影後の流れ（ステップ 3〜6）は基本フローと同じ。
+撮影後の流れ（ステップ 3〜5）は基本フローと同じ。
