@@ -59,6 +59,24 @@ jobs:
           test -f .claude/skills/aws-access/SKILL.md
           test -f .claude/skills/aws-drawio/SKILL.md
 
+      - name: Smoke test make_eyecatch.py
+        run: |
+          python3 .agents/skills/eyecatch/scripts/make_eyecatch.py --list-options > /dev/null
+          python3 .agents/skills/eyecatch/scripts/make_eyecatch.py \
+            $'CI テスト用の\nアイキャッチタイトル' \
+            --category "Architecture" \
+            --icon abstract:checklist \
+            --layout editorial-abstract \
+            --dump-html /tmp/eyecatch_ci.html
+          python3 - <<'PY'
+          import pathlib
+          html = pathlib.Path("/tmp/eyecatch_ci.html").read_text(encoding="utf-8")
+          assert "data:image/png;base64," in html, "CloudBuilders logo not embedded"
+          assert "data:image/svg+xml;base64," in html, "abstract icon SVG not embedded"
+          assert "CI テスト用の<br>アイキャッチタイトル" in html, "title not rendered"
+          print("make_eyecatch.py smoke test OK")
+          PY
+
       - name: Smoke test yomiyasu_lint.py with .yomiyasu-words
         run: |
           python3 .agents/skills/yomiyasu/scripts/yomiyasu_lint.py README.md --doc-type article --json > /tmp/yomiyasu_ci.json
