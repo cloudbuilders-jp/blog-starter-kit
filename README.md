@@ -55,7 +55,7 @@ AIエージェントと対話するだけで、技術ブログの企画から Wo
    # 任意: ツールを PATH に通すと `textlint` 等を直接呼べる
    #   export PATH="$PWD/.agents/tools/node_modules/.bin:$PATH"
    ```
-   スクリーンショット機能を使う場合は別途 Chromium が必要です（screenshot スキルが案内します）。
+   スクリーンショット機能やアイキャッチ画像生成を使う場合は別途 Chrome / Chromium が必要です（Dev Container には導入済み、ローカルでは screenshot スキルが案内します）。
 5. エディタを再起動する（Claude Code: ターミナル再起動、Cursor: アプリ再起動）
 6. （任意）マルチモデル分担やモデル使い分けを行いたい場合は、エージェント上で `/setup-models` を実行して `.agents/models.local.yaml` を作成する（未設定でも全ロール `inherit` でそのまま利用可能）
 
