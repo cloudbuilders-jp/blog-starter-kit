@@ -83,17 +83,17 @@ roles:
       reasoningEffort: high
   drafting:
     provider: claudeAgent
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     options:
-      effort: high
+      effort: medium
   polishing:
     provider: claudeAgent
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     options:
-      effort: high
+      effort: medium
   review:
     - provider: claudeAgent
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       options:
         effort: high
     - provider: codex
