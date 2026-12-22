@@ -51,20 +51,20 @@
 drafting: inherit
 
 # 2. モデル名のみ（文字列）
-drafting: claude-opus-5-5
+drafting: claude-opus-5-6
 
 # 3. 詳細指定（オブジェクト）
 polishing:
   provider: claudeAgent          # 任意: プロバイダー識別子（T3 Code 等で使用）
-  model: claude-opus-5-5         # 必須: モデル名（または inherit）
+  model: claude-opus-5-6         # 必須: モデル名（または inherit）
   options:                       # 任意: モデル固有の推論強度・オプション
-    effort: high                 # 例: effort / reasoningEffort / thought_level
+    effort: medium               # 例: effort / reasoningEffort / thought_level
   runner: native                 # 任意: native（既定）| cli
 
 # 4. 並列レビュー用の配列（review 系ロールのみ）
 review:
   - provider: claudeAgent
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     options:
       effort: high
   - provider: codex
@@ -72,6 +72,8 @@ review:
     options:
       reasoningEffort: high
 ```
+
+推論強度の段階はモデル間で対応しないため、Claude Opus 5.6 の `effort` は旧モデルの設定を引き継がずに `medium` から始め、足りないときだけ `high` に上げます。レビュー系ロールは、見落としを減らすため `high` を例にしています。
 
 ---
 
